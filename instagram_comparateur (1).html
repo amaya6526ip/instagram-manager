@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Instagram — Comparateur d'abonnements</title>
+<style>
+:root{color-scheme:light dark;--bg:#f6f5f8;--card:#fff;--text:#211f25;--muted:#716d78;--line:#e7e3eb;--accent:#7654c8;--soft:#f0ebfb}
+@media(prefers-color-scheme:dark){:root{--bg:#151319;--card:#211e26;--text:#f4f0f7;--muted:#b7afbf;--line:#393341;--accent:#b69aff;--soft:#342b47}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{max-width:760px;margin:auto;padding:24px 16px 56px}h1{font-size:27px;line-height:1.15;margin:4px 0 8px}h2{font-size:18px;margin:0 0 12px}.muted{color:var(--muted)}.intro{margin-bottom:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:17px;margin:14px 0}
+.uploads{display:grid;grid-template-columns:1fr 1fr;gap:12px}.upload{border:1.5px dashed var(--line);border-radius:14px;padding:14px;min-width:0}.upload label{display:block;font-weight:650;margin-bottom:8px}.upload input{width:100%;font-size:13px}
+button,.button{border:0;border-radius:12px;padding:12px 15px;background:var(--accent);color:white;font-weight:650;font-size:15px;cursor:pointer}.secondary{background:var(--soft);color:var(--text);border:1px solid var(--line)}button:disabled{opacity:.45;cursor:not-allowed}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.stat{background:var(--soft);padding:13px;border-radius:13px}.num{font-size:25px;font-weight:750}.stat small{display:block;color:var(--muted);font-size:12px}
+.tabs{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px}.tab{background:transparent;color:var(--text);border:1px solid var(--line);padding:9px 11px}.tab.active{background:var(--soft);border-color:var(--accent)}
+.tab-count{display:inline-block;margin-left:5px;padding:1px 7px;border-radius:999px;background:var(--soft);font-size:12px;font-weight:750}
+.toolbar{display:flex;gap:8px;align-items:center;margin-bottom:10px}.toolbar input{flex:1;min-width:100px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text)}
+.list{max-height:430px;overflow:auto;border:1px solid var(--line);border-radius:12px}.person{display:flex;align-items:center;gap:10px;padding:11px 12px;border-bottom:1px solid var(--line)}.person:last-child{border-bottom:0}.person span{flex:1;overflow-wrap:anywhere}.person a{color:var(--accent);font-size:13px;text-decoration:none}.person .unfollow-link{background:var(--soft);border:1px solid var(--line);color:var(--text);padding:7px 9px;border-radius:9px;font-size:12px;font-weight:650;text-decoration:none;white-space:nowrap}.person .done-toggle{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--muted);white-space:nowrap}.person.is-done{opacity:.58}.person.is-done>span{text-decoration:line-through}
+.notice{font-size:13px;color:var(--muted);margin-top:10px}.hidden{display:none!important}.empty{padding:22px;text-align:center;color:var(--muted)}
+@media(max-width:520px){.uploads{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}.stat:last-child{grid-column:span 2}}
+</style>
+</head>
+<body>
+<main>
+  <div class="intro">
+    <div class="muted">OUTIL PERSONNEL · ANALYSE LOCALE</div>
+    <h1>Ton Instagram, au clair.</h1>
+    <div class="muted">Compare tes abonnés et tes abonnements pour repérer les comptes qui ne te suivent pas en retour.</div>
+  </div>
+  <section class="card">
+    <h2>1. Importe tes fichiers Instagram</h2>
+    <p class="muted" style="font-size:14px;margin-top:-4px">Dans l’export Instagram, choisis le format JSON et la période « Depuis le début ». Tu peux sélectionner directement les fichiers JSON extraits du ZIP.</p>
+    <div class="uploads">
+      <div class="upload"><label for="followers">Tes abonnés</label><input id="followers" type="file" accept=".json,application/json" multiple><div class="notice">Sélectionne tous les fichiers followers_*.json s’il y en a plusieurs.</div></div>
+      <div class="upload"><label for="following">Tes abonnements</label><input id="following" type="file" accept=".json,application/json"><div class="notice">Généralement following.json ou following_1.json.</div></div>
+    </div>
+    <div class="actions"><button id="analyze">Comparer les listes</button><button class="secondary" id="reset">Réinitialiser</button></div>
+    <div id="status" class="notice" role="status">Tes fichiers restent dans ton navigateur : ils ne sont envoyés à aucun serveur par cet outil.</div>
+  </section>
+  <section id="results" class="hidden">
+    <div class="card">
+      <h2>2. Résumé</h2>
+      <div class="stats">
+        <div class="stat"><div class="num" id="nFollowers">0</div><small>Abonnés</small></div>
+        <div class="stat"><div class="num" id="nFollowing">0</div><small>Abonnements</small></div>
+        <div class="stat"><div class="num" id="nNotBack">0</div><small>Ne te suivent pas</small></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>3. Tes listes</h2>
+      <div class="tabs">
+        <button class="tab active" data-tab="notback">Pas en retour <span class="tab-count" id="countNotback">—</span></button>
+        <button class="tab" data-tab="mutual">Réciproques <span class="tab-count" id="countMutual">—</span></button>
+        <button class="tab" data-tab="fans">Te suivent seulement <span class="tab-count" id="countFans">—</span></button>
+      </div>
+      <div class="toolbar"><input id="filter" type="search" placeholder="Rechercher un compte…"><button class="secondary" id="export">Exporter la liste</button></div>
+      <div id="progress" class="notice"></div>
+      <div id="people" class="list"><div class="empty">Importe tes fichiers pour commencer.</div></div>
+      <div class="notice">Les profils sont simplement listés : aucune action n’est effectuée sur Instagram. Vérifie chaque compte avant de décider de te désabonner.</div>
+    </div>
+  </section>
+  <section class="card">
+    <h2>Comment récupérer tes fichiers ?</h2>
+    <ol class="muted" style="padding-left:20px">
+      <li>Instagram → Profil → ☰ → Espace Comptes.</li>
+      <li>Vos informations et autorisations → Télécharger vos informations.</li>
+      <li>Choisis ton compte Instagram, certaines informations, puis « Abonnés et abonnements ».</li>
+      <li>Format JSON, période « Depuis le début », puis crée l’export.</li>
+      <li>Décompresse le ZIP et importe les fichiers followers et following ci-dessus.</li>
+    </ol>
+    <p class="notice">Les intitulés peuvent légèrement varier selon la version d’Instagram. Ne partage jamais ton mot de passe ni ton fichier d’export avec un service tiers.</p>
+  </section>
+</main>
+<script>
+let lists={notback:[],mutual:[],fans:[]},active='notback';
+const handled=new Set();
+const $=id=>document.getElementById(id);
+function extract(obj){
+  const out=[];
+  function walk(x){
+    if(Array.isArray(x)){x.forEach(walk);return}
+    if(!x||typeof x!=='object')return;
+    if(Array.isArray(x.string_list_data)){
+      let foundValue=false;
+      for(const item of x.string_list_data){
+        const v=item&&item.value;
+        if(typeof v==='string'&&v.trim()){out.push(v.trim().replace(/^@/,''));foundValue=true;}
+      }
+      // Dans l'export Instagram, les abonnements utilisent souvent "title"
+      // alors que les abonnés utilisent "string_list_data[].value".
+      if(!foundValue && typeof x.title==='string' && x.title.trim()){
+        out.push(x.title.trim().replace(/^@/,''));
+      }
+    }
+    for(const [k,v] of Object.entries(x)){
+      if(k==='string_list_data')continue;
+      if(v&&typeof v==='object')walk(v);
+    }
+  }
+  walk(obj);return out;
+}
+async function readFiles(files){
+  let all=[];
+  for(const file of files){const parsed=JSON.parse(await file.text());all.push(...extract(parsed))}
+  return [...new Set(all.map(x=>x.toLowerCase()))];
+}
+$('analyze').addEventListener('click',async()=>{
+ const fs=[...$('followers').files], fw=$('following').files[0];
+ if(!fs.length||!fw){$('status').textContent='Ajoute au moins un fichier followers et un fichier following.';return}
+ $('analyze').disabled=true;$('status').textContent='Lecture des fichiers…';
+ try{
+  const [followers,following]=await Promise.all([readFiles(fs),readFiles([fw])]);
+  const fset=new Set(followers), sset=new Set(following);
+  lists.notback=following.filter(x=>!fset.has(x)).sort();
+  lists.mutual=following.filter(x=>fset.has(x)).sort();
+  lists.fans=followers.filter(x=>!sset.has(x)).sort();
+  $('nFollowers').textContent=followers.length;$('nFollowing').textContent=following.length;$('nNotBack').textContent=lists.notback.length;
+  $('countNotback').textContent=lists.notback.length;
+  $('countMutual').textContent=lists.mutual.length;
+  $('countFans').textContent=lists.fans.length;
+  $('results').classList.remove('hidden');active='notback';document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===active));render();
+  $('status').textContent='Comparaison terminée : '+followers.length+' abonnés et '+following.length+' abonnements détectés.';
+ }catch(e){$('status').textContent='Impossible de lire un fichier. Vérifie que tu as choisi les fichiers JSON followers/following de ton export Instagram.'}
+ finally{$('analyze').disabled=false}
+});
+function render(){
+ const q=$('filter').value.toLowerCase(),items=lists[active].filter(x=>x.includes(q));
+ $('progress').textContent=active==='notback'
+   ? `${handled.size} / ${lists.notback.length} comptes marqués comme traités`
+   : '';
+ $('people').replaceChildren();
+ if(!items.length){const empty=document.createElement('div');empty.className='empty';empty.textContent='Aucun compte dans cette liste.';$('people').append(empty);return}
+ for(const name of items){
+   const row=document.createElement('div');row.className='person'+(handled.has(name)?' is-done':'');
+   const label=document.createElement('span');label.textContent='@'+name;row.append(label);
+   const profile=document.createElement('a');profile.href='https://www.instagram.com/'+encodeURIComponent(name)+'/';profile.target='_blank';profile.rel='noopener';profile.textContent='Voir le profil ↗';row.append(profile);
+   if(active==='notback'){
+     const mark=document.createElement('label');mark.className='done-toggle';
+     const box=document.createElement('input');box.type='checkbox';box.checked=handled.has(name);
+     box.addEventListener('change',()=>{if(box.checked)handled.add(name);else handled.delete(name);render()});
+     mark.append(box,document.createTextNode('Traité'));row.append(mark);
+   }
+   $('people').append(row);
+ }
+}
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{active=b.dataset.tab;document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));render()}));
+$('filter').addEventListener('input',render);
+$('export').addEventListener('click',()=>{const blob=new Blob([lists[active].map(x=>'@'+x).join('\n')],{type:'text/plain'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=active+'-instagram.txt';a.click();URL.revokeObjectURL(a.href)});
+$('reset').addEventListener('click',()=>{$('followers').value='';$('following').value='';$('results').classList.add('hidden');$('status').textContent='Tes fichiers restent dans ton navigateur : ils ne sont envoyés à aucun serveur par cet outil.';lists={notback:[],mutual:[],fans:[]};handled.clear();$('filter').value=''});
+</script>
+</body></html>
